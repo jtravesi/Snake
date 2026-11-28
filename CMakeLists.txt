@@ -68,3 +68,4 @@ add_custom_command(TARGET snake POST_BUILD
 
 install(TARGETS snake RUNTIME DESTINATION .)
 install(DIRECTORY Resources DESTINATION .)
+install(FILES LICENSE README.md DESTINATION .)
