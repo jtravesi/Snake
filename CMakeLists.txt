@@ -35,7 +35,8 @@ add_executable(snake
     src/Game.cpp
     src/Board.cpp
     src/Snake.cpp
-    src/Goal.cpp)
+    src/Goal.cpp
+    src/Resources.cpp)
 
 target_link_libraries(snake PRIVATE SFML::Graphics SFML::Audio)
 
@@ -51,10 +52,11 @@ if(WIN32)
     target_link_libraries(snake PRIVATE SFML::Main)
 endif()
 
-# The game loads its assets from Resources/ in the working directory, so
-# copy them next to the executable to run it from the build directory.
+# Keep the game's assets next to the executable so it runs straight from the
+# build directory.
 add_custom_command(TARGET snake POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
             ${CMAKE_SOURCE_DIR}/Resources $<TARGET_FILE_DIR:snake>/Resources)
 
 install(TARGETS snake RUNTIME DESTINATION .)
+install(DIRECTORY Resources DESTINATION .)

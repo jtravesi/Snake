@@ -3,6 +3,7 @@
 #include "Snake.h"
 #include "Goal.h"
 #include <deque>
+#include <filesystem>
 
 class Game
 {
@@ -20,7 +21,7 @@ public:
     void UpdateSnake(float dt);
     void AddScore();
 
-    void PlaySound(sf::Sound& sound, const std::string& fileName);
+    void PlaySound(sf::Sound& sound, const std::filesystem::path& fileName);
 
     /*********************/
 private:

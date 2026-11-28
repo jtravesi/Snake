@@ -1,4 +1,5 @@
 #include "Game.h"
+#include "Resources.h"
 #include <iostream>
 
 Game::Game()
@@ -9,7 +10,7 @@ Game::Game()
     m_goal{ m_random, m_board, m_snake }
 {
     // Init font and texts
-    if (!m_font.openFromFile("Resources/Fonts/ARCADE.TTF"))
+    if (!m_font.openFromFile(ResourcePath("Fonts/ARCADE.TTF")))
     {
         sf::err() << "Error al cargar la fuente, \n";
         sf::err() << "no se pudo abrir el archivo ARCADE.TTF\n";
@@ -115,7 +116,7 @@ void Game::UpdateSnake(float dt)
             if (!m_board.IsInsideBoard(nextPos) || m_snake.IsInTileExceptEnd(nextPos))
             {
                 m_gameOver = true;
-                PlaySound(m_deathSound, "Resources/Audio/death.wav");
+                PlaySound(m_deathSound, ResourcePath("Audio/death.wav"));
             }
             else
             {
@@ -139,7 +140,7 @@ void Game::UpdateSnake(float dt)
                 {
                     m_goal.Respawn(m_random, m_board, m_snake);
                     AddScore();
-                    PlaySound(m_growSound, "Resources/Audio/grow.wav");
+                    PlaySound(m_growSound, ResourcePath("Audio/grow.wav"));
                 }
             }
         }
@@ -152,11 +153,11 @@ void Game::AddScore()
     m_scoreText.setString("Score: " + std::to_string(m_score));
 }
 
-void Game::PlaySound(sf::Sound& sound, const std::string& fileName)
+void Game::PlaySound(sf::Sound& sound, const std::filesystem::path& fileName)
 {
     if (!m_soundBuffer.loadFromFile(fileName))
     {
-        sf::err() << "Error al cargar archivo " << fileName << "\n";
+        sf::err() << "Error al cargar archivo " << fileName.string() << "\n";
     }
     else
     {
