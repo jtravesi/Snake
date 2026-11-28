@@ -14,10 +14,10 @@ Game::Game()
     m_goal{ m_random, m_board, m_snake }
 {
     // Init font and texts
-    if (!m_font.openFromFile("Resources/Fonts/ARCADE.ttf"))
+    if (!m_font.openFromFile("Resources/Fonts/ARCADE.TTF"))
     {
         sf::err() << "Error al cargar la fuente, \n";
-        sf::err() << "no se pudo abrir el archivo ARCADE.ttf\n";
+        sf::err() << "no se pudo abrir el archivo ARCADE.TTF\n";
     }
 
     // Starting text
