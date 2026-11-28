@@ -10,24 +10,26 @@ Game::Game()
     m_goal{ m_random, m_board, m_snake }
 {
     // Init font and texts
-    if (!m_font.openFromFile(ResourcePath("Fonts/ARCADE.TTF")))
+    if (!m_font.openFromFile(ResourcePath("Fonts/PixelOperator8.ttf")))
     {
         sf::err() << "Error al cargar la fuente, \n";
-        sf::err() << "no se pudo abrir el archivo ARCADE.TTF\n";
+        sf::err() << "no se pudo abrir el archivo PixelOperator8.ttf\n";
     }
+    // Pixel Operator 8 is drawn on an 8 pixel grid: keep it sharp.
+    m_font.setSmooth(false);
 
     // Starting text
-    m_startText.setCharacterSize(60);
+    m_startText.setCharacterSize(32);
     m_startText.setString("Press Enter to play");
     m_startText.setPosition({ s_screenWidth / 5.0f, s_screenHeight / 5.0f });
 
     // Score text
-    m_scoreText.setCharacterSize(30);
+    m_scoreText.setCharacterSize(16);
     m_scoreText.setString("Score: " + std::to_string(m_score));
     m_scoreText.setPosition({ s_screenWidth / 10.0f, s_screenHeight / 10.0f });
 
     // Game over text
-    m_gameOverText.setCharacterSize(60);
+    m_gameOverText.setCharacterSize(48);
     m_gameOverText.setString("Game Over");
     m_gameOverText.setPosition({ s_screenWidth / 2.0f, s_screenHeight / 2.0f });
 }
