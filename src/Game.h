@@ -20,6 +20,8 @@ public:
     /*User functions here*/
     void UpdateSnake(float dt);
     void AddScore();
+    // Big title and a line of text in the middle of the board
+    void ShowMessage(const sf::String& title, const sf::String& line);
 
     void PlaySound(sf::Sound& sound, const std::filesystem::path& fileName);
 
@@ -36,10 +38,12 @@ private:
 
     // Interface
     sf::Font m_font;
-    sf::Text m_startText{ m_font };
     sf::Text m_scoreText{ m_font };
-    sf::Text m_gameOverText{ m_font };
-    static constexpr int s_fontSize = 60;
+    sf::Text m_titleText{ m_font };
+    sf::Text m_lineText{ m_font };
+    sf::RectangleShape m_dimmer;  // Darkens the board behind the title and game over text
+    static constexpr unsigned int s_textSize = 16;
+    static constexpr unsigned int s_titleSize = 48;
 
     // Snake movement
     sf::Vector2i m_deltaPos = { 1,0 };  // Direction of the last step
