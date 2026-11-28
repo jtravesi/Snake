@@ -23,12 +23,11 @@ public:
 	/*********************/
 private:
 	sf::RenderWindow m_window;
-	sf::Event m_event;
 
 	bool m_running = true;
 
-	static constexpr int s_screenWidth = 800;
-	static constexpr int s_screenHeight = 600;
+	static constexpr unsigned int s_screenWidth = 800;
+	static constexpr unsigned int s_screenHeight = 600;
 
 	/* User variables here */
 	// Basic stuff
@@ -43,9 +42,9 @@ private:
 	
 	// Interface
 	sf::Font m_font;
-	sf::Text m_startText;
-	sf::Text m_scoreText;
-	sf::Text m_gameOverText;
+	sf::Text m_startText{ m_font };
+	sf::Text m_scoreText{ m_font };
+	sf::Text m_gameOverText{ m_font };
 	static constexpr int s_fontSize = 60;
 
 	// Snake movement
@@ -60,7 +59,7 @@ private:
 
 	// Audio
 	sf::SoundBuffer m_soundBuffer;
-	sf::Sound m_deathSound;
-	sf::Sound m_growSound;
+	sf::Sound m_deathSound{ m_soundBuffer };
+	sf::Sound m_growSound{ m_soundBuffer };
 	/***********************/
 };

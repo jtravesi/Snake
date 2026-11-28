@@ -1,4 +1,5 @@
 #include "Snake.h"
+#include <cmath>
 
 Snake::Segment::Segment(const sf::Vector2i& cellPos)
 {

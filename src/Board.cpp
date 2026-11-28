@@ -22,7 +22,7 @@ Board::Board(sf::RenderTarget& target, const sf::Vector2f& position,
     {
         for (int j = 0; j < s_height; ++j)
         {
-            m_cells[j * s_width + i].setPosition(position.x + i * s_cellSize, position.y + j * s_cellSize);
+            m_cells[j * s_width + i].setPosition({ position.x + i * s_cellSize, position.y + j * s_cellSize });
             m_cells[j * s_width + i].setSize(sf::Vector2f(s_cellSize, s_cellSize));
             m_cells[j * s_width + i].setOutlineThickness(-padding);
             m_cells[j * s_width + i].setOutlineColor(sf::Color::Black);

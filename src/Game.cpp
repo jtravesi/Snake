@@ -4,10 +4,9 @@
 Game::Game()
     :
     m_window{ 
-        sf::VideoMode(s_screenWidth, s_screenHeight), 
+        sf::VideoMode({ s_screenWidth, s_screenHeight }), 
         "Snake", sf::Style::Titlebar | sf::Style::Close
     },
-    m_event{},
     m_dt{},
     m_random{ std::random_device()() },
     m_board{ m_window, sf::Vector2f(50.f, 50.0f), sf::Color::Blue, 5 },
@@ -15,36 +14,33 @@ Game::Game()
     m_goal{ m_random, m_board, m_snake }
 {
     // Init font and texts
-    if (!m_font.loadFromFile("Resources/Fonts/ARCADE.ttf"))
+    if (!m_font.openFromFile("Resources/Fonts/ARCADE.ttf"))
     {
         sf::err() << "Error al cargar la fuente, \n";
         sf::err() << "no se pudo abrir el archivo ARCADE.ttf\n";
     }
 
     // Starting text
-    m_startText.setFont(m_font);
     m_startText.setCharacterSize(60);
     m_startText.setString("Press Enter to play");
-    m_startText.setPosition(s_screenWidth / 5.0f, s_screenHeight / 5.0f);
+    m_startText.setPosition({ s_screenWidth / 5.0f, s_screenHeight / 5.0f });
 
     // Score text
-    m_scoreText.setFont(m_font);
     m_scoreText.setCharacterSize(30);
     m_scoreText.setString("Score: " + std::to_string(m_score));
-    m_scoreText.setPosition(s_screenWidth / 10.0f, s_screenHeight / 10.0f);
+    m_scoreText.setPosition({ s_screenWidth / 10.0f, s_screenHeight / 10.0f });
 
     // Game over text
-    m_gameOverText.setFont(m_font);
     m_gameOverText.setCharacterSize(60);
     m_gameOverText.setString("Game Over");
-    m_gameOverText.setPosition(s_screenWidth / 2.0f, s_screenHeight / 2.0f);
+    m_gameOverText.setPosition({ s_screenWidth / 2.0f, s_screenHeight / 2.0f });
 }
 
 void Game::UpdateEvents()
 {
-    while (m_window.pollEvent(m_event))
+    while (const std::optional event = m_window.pollEvent())
     {
-        if (m_event.type == sf::Event::Closed)
+        if (event->is<sf::Event::Closed>())
             m_running = false;
     }
 }
@@ -55,7 +51,7 @@ void Game::Update()
 
     if (!m_gameStart)
     {
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Enter))
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Enter))
         {
             m_gameStart = true;
         }
@@ -96,22 +92,22 @@ void Game::UpdateSnake(float dt)
     if (!m_gameOver)
     {
         // Input to control the snake
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Up) && 
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up) && 
             m_deltaPos != sf::Vector2i(0,1))
         {
             m_deltaPos = { 0,-1 };
         }
-        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Down) && 
+        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down) && 
             m_deltaPos != sf::Vector2i(0, -1))
         {
             m_deltaPos = { 0,1 };
         }
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left) && 
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left) && 
             m_deltaPos != sf::Vector2i(1, 0))
         {
             m_deltaPos = { -1,0 };
         }
-        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right) && 
+        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right) && 
             m_deltaPos != sf::Vector2i(-1, 0))
         {
             m_deltaPos = { 1,0 };
@@ -173,7 +169,6 @@ void Game::PlaySound(sf::Sound& sound, const std::string& fileName)
     }
     else
     {
-        sound.setBuffer(m_soundBuffer);
         sound.play();
     }
 }
