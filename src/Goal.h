@@ -16,7 +16,7 @@ public:
     void Render(sf::RenderTarget& target, Board& board);
 
     // Getters
-    const sf::Vector2i GetPosition() const { return m_position; }
+    sf::Vector2i GetPosition() const { return m_position; }
 
 private:
     sf::Vector2i m_position;

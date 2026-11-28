@@ -3,11 +3,7 @@
 Board::Board(const sf::Vector2f& position,
     const sf::Color& borderColor, float borderSize, float padding)
     :
-    m_position{ position },
-    m_cells{ s_width * s_height },
-    m_borderColor{ borderColor },
-    m_borderSize{ borderSize },
-    m_padding{ padding }
+    m_cells{ s_width * s_height }
 {
     // Init border
     m_border.setPosition(position);
@@ -43,7 +39,7 @@ void Board::RenderBorder(sf::RenderTarget& target)
     target.draw(m_border);
 }
 
-bool Board::IsInsideBoard(const sf::Vector2i cellPos) const
+bool Board::IsInsideBoard(const sf::Vector2i& cellPos) const
 {
     return cellPos.x >= 0 && cellPos.x < s_width &&
         cellPos.y >= 0 && cellPos.y < s_height;

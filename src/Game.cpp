@@ -1,25 +1,24 @@
 #include "Game.h"
 #include "Resources.h"
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 
 Game::Game()
     :
     m_random{ std::random_device()() },
-    m_board{ sf::Vector2f(50.f, 50.0f), sf::Color::Blue, 5 },
+    m_board{ sf::Vector2f(50.0f, 50.0f), sf::Color::Blue, 5.0f },
     m_snake{ {2, 2} },
     m_goal{ m_random, m_board, m_snake }
 {
-    // Init font and texts
     if (!m_font.openFromFile(ResourcePath("Fonts/PixelOperator8.ttf")))
     {
-        sf::err() << "Error al cargar la fuente, \n";
-        sf::err() << "no se pudo abrir el archivo PixelOperator8.ttf\n";
+        sf::err() << "Could not load the font\n";
     }
     if (!m_deathBuffer.loadFromFile(ResourcePath("Audio/death.wav")) ||
         !m_growBuffer.loadFromFile(ResourcePath("Audio/grow.wav")))
     {
-        sf::err() << "Error al cargar los sonidos\n";
+        sf::err() << "Could not load the sounds\n";
     }
 
     // Pixel Operator 8 is drawn on an 8 pixel grid: keep it sharp.
@@ -133,17 +132,13 @@ void Game::UpdateSnake(float dt)
                 if (eating)
                 {
                     m_snake.Grow();
-                    if (m_snakeMovePeriod >= 0.1f)
-                    {
-                        m_snakeMovePeriod -= 0.01f;
-                    }
-                    // (*)
+                    m_snakeMovePeriod = std::max(m_snakeMovePeriod - s_movePeriodStep, s_minMovePeriod);
                 }
 
                 m_snake.Move(m_deltaPos);
 
-                // If we respawn inside de other of (*), is possible that goal
-                // respawn left to snake and in that case goal won't be eaten!
+                // Place the new food only once the snake has moved, so it
+                // can't land on a cell the snake is about to cover.
                 if (eating)
                 {
                     m_goal.Respawn(m_random, m_board, m_snake);

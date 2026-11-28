@@ -1,7 +1,6 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
-#include <SFML/Audio.hpp>
 #include <vector>
 
 class Board
@@ -18,15 +17,14 @@ public:
     void RenderBorder(sf::RenderTarget& target);
 
     // Functions
-    bool IsInsideBoard(const sf::Vector2i cellPos) const;
+    bool IsInsideBoard(const sf::Vector2i& cellPos) const;
 
     // Getters
-    const int GetWidth() const { return s_width; }
-    const int GetHeight() const { return s_height; }
+    int GetWidth() const { return s_width; }
+    int GetHeight() const { return s_height; }
 
 private:
-    // Position and size
-    sf::Vector2f m_position;
+    // Size, in cells and pixels
     static constexpr int s_width = 35;
     static constexpr int s_height = 25;
     static constexpr int s_cellSize = 20;
@@ -36,7 +34,4 @@ private:
 
     // Border
     sf::RectangleShape m_border;
-    sf::Color m_borderColor;
-    float m_borderSize;
-    float m_padding;
 };
