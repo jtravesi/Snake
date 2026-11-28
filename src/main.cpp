@@ -2,15 +2,36 @@
 
 int main()
 {
-    Game game{};
+    sf::RenderWindow window(sf::VideoMode({ Game::s_screenWidth, Game::s_screenHeight }), "Snake",
+                            sf::Style::Titlebar | sf::Style::Close);
 
-    while (game.IsRunning())
+    Game game;
+    sf::Clock clock;
+
+    while (window.isOpen())
     {
-        // Frame start
-        game.UpdateEvents();
-        game.Update();
-        game.Render();
-        // Frame end
+        while (const std::optional event = window.pollEvent())
+        {
+            if (event->is<sf::Event::Closed>())
+            {
+                window.close();
+            }
+            else if (const auto* key = event->getIf<sf::Event::KeyPressed>())
+            {
+                game.HandleKey(key->code);
+            }
+        }
+
+        if (!window.isOpen())
+        {
+            break;
+        }
+
+        game.Update(clock.restart().asSeconds());
+
+        window.clear();
+        game.Render(window);
+        window.display();
     }
 
     return 0;

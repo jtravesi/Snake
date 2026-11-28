@@ -3,13 +3,8 @@
 
 Game::Game()
     :
-    m_window{
-        sf::VideoMode({ s_screenWidth, s_screenHeight }),
-        "Snake", sf::Style::Titlebar | sf::Style::Close
-    },
-    m_dt{},
     m_random{ std::random_device()() },
-    m_board{ m_window, sf::Vector2f(50.f, 50.0f), sf::Color::Blue, 5 },
+    m_board{ sf::Vector2f(50.f, 50.0f), sf::Color::Blue, 5 },
     m_snake{ {2, 2} },
     m_goal{ m_random, m_board, m_snake }
 {
@@ -36,84 +31,72 @@ Game::Game()
     m_gameOverText.setPosition({ s_screenWidth / 2.0f, s_screenHeight / 2.0f });
 }
 
-void Game::UpdateEvents()
+void Game::HandleKey(sf::Keyboard::Key key)
 {
-    while (const std::optional event = m_window.pollEvent())
-    {
-        if (event->is<sf::Event::Closed>())
-            m_running = false;
-    }
-}
-
-void Game::Update()
-{
-    m_dt = m_dtClock.restart().asSeconds();
-
     if (!m_gameStart)
     {
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Enter))
+        if (key == sf::Keyboard::Key::Enter)
         {
             m_gameStart = true;
         }
+        return;
     }
-    else
+
+    if (m_gameOver)
     {
-        // Game starts here
-        UpdateSnake(m_dt);
+        return;
+    }
+
+    // Input to control the snake
+    if (key == sf::Keyboard::Key::Up && m_deltaPos != sf::Vector2i(0, 1))
+    {
+        m_deltaPos = { 0, -1 };
+    }
+    else if (key == sf::Keyboard::Key::Down && m_deltaPos != sf::Vector2i(0, -1))
+    {
+        m_deltaPos = { 0, 1 };
+    }
+    else if (key == sf::Keyboard::Key::Left && m_deltaPos != sf::Vector2i(1, 0))
+    {
+        m_deltaPos = { -1, 0 };
+    }
+    else if (key == sf::Keyboard::Key::Right && m_deltaPos != sf::Vector2i(-1, 0))
+    {
+        m_deltaPos = { 1, 0 };
     }
 }
 
-void Game::Render()
+void Game::Update(float dt)
 {
-    m_window.clear();
-    /*Render things here*/
+    if (m_gameStart)
+    {
+        UpdateSnake(dt);
+    }
+}
+
+void Game::Render(sf::RenderTarget& target)
+{
     if (m_gameOver)
     {
-        m_window.draw(m_gameOverText);
+        target.draw(m_gameOverText);
     }
     if (m_gameStart)
     {
-        m_snake.Render(m_board);
-        m_goal.Render(m_board);
-        m_window.draw(m_scoreText);
+        m_snake.Render(target, m_board);
+        m_goal.Render(target, m_board);
+        target.draw(m_scoreText);
     }
     else
     {
-        m_window.draw(m_startText);
+        target.draw(m_startText);
     }
-    m_board.RenderBorder();
-
-    /********************/
-    m_window.display();
+    m_board.RenderBorder(target);
 }
 
 void Game::UpdateSnake(float dt)
 {
     if (!m_gameOver)
     {
-        // Input to control the snake
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up) &&
-            m_deltaPos != sf::Vector2i(0,1))
-        {
-            m_deltaPos = { 0,-1 };
-        }
-        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down) &&
-            m_deltaPos != sf::Vector2i(0, -1))
-        {
-            m_deltaPos = { 0,1 };
-        }
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left) &&
-            m_deltaPos != sf::Vector2i(1, 0))
-        {
-            m_deltaPos = { -1,0 };
-        }
-        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right) &&
-            m_deltaPos != sf::Vector2i(-1, 0))
-        {
-            m_deltaPos = { 1,0 };
-        }
-
-
         // Manage discrete movement
         m_snakeMoveTimer += dt;
         if (m_snakeMoveTimer >= m_snakeMovePeriod)

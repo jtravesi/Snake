@@ -27,9 +27,9 @@ void Snake::Segment::Move(const sf::Vector2i& deltaPos)
     }
 }
 
-void Snake::Segment::Render(Board& board)
+void Snake::Segment::Render(sf::RenderTarget& target, Board& board)
 {
-    board.RenderCell(m_position, m_color);
+    board.RenderCell(target, m_position, m_color);
 }
 
 Snake::Snake(const sf::Vector2i& position)
@@ -83,10 +83,10 @@ sf::Vector2i Snake::GetNextHeadPosition(const sf::Vector2i& deltaPos)
     return headPos;
 }
 
-void Snake::Render(Board& board)
+void Snake::Render(sf::RenderTarget& target, Board& board)
 {
     for (auto segment : m_segments)
     {
-        segment.Render(board);
+        segment.Render(target, board);
     }
 }

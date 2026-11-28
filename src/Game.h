@@ -6,13 +6,14 @@
 class Game
 {
 public:
+    static constexpr unsigned int s_screenWidth = 800;
+    static constexpr unsigned int s_screenHeight = 600;
+
     Game();
 
-    void UpdateEvents();
-    void Update();
-    void Render();
-
-    const bool IsRunning() const { return m_running; }
+    void HandleKey(sf::Keyboard::Key key);
+    void Update(float dt);
+    void Render(sf::RenderTarget& target);
 
     /*User functions here*/
     void UpdateSnake(float dt);
@@ -22,17 +23,8 @@ public:
 
     /*********************/
 private:
-    sf::RenderWindow m_window;
-
-    bool m_running = true;
-
-    static constexpr unsigned int s_screenWidth = 800;
-    static constexpr unsigned int s_screenHeight = 600;
-
     /* User variables here */
     // Basic stuff
-    sf::Clock m_dtClock;
-    float m_dt;
     std::mt19937 m_random;
 
     // Game entities

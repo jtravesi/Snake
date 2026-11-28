@@ -19,7 +19,7 @@ private:
         void Move(const sf::Vector2i& deltaPos);
 
         // Render
-        void Render(Board& board);
+        void Render(sf::RenderTarget& target, Board& board);
 
         // Getters
         const sf::Vector2i& GetPosition() const { return m_position; };
@@ -41,7 +41,7 @@ public:
     sf::Vector2i GetNextHeadPosition(const sf::Vector2i& deltaPos);
 
     // Render
-    void Render(Board& board);
+    void Render(sf::RenderTarget& target, Board& board);
 
 private:
     std::vector<Segment> m_segments;

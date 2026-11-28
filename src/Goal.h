@@ -13,7 +13,7 @@ public:
     void Respawn(std::mt19937& random, const Board& board, const Snake& snake);
 
     // Render
-    void Render(Board& board);
+    void Render(sf::RenderTarget& target, Board& board);
 
     // Getters
     const sf::Vector2i GetPosition() const { return m_position; }

@@ -9,13 +9,13 @@ class Board
 public:
     // Constructor
     Board(
-        sf::RenderTarget& target, const sf::Vector2f& position,
+        const sf::Vector2f& position,
         const sf::Color& borderColor, float borderSize, float padding = 2.0f
     );
 
     // Render
-    void RenderCell(const sf::Vector2i& cellPos, sf::Color color);
-    void RenderBorder();
+    void RenderCell(sf::RenderTarget& target, const sf::Vector2i& cellPos, sf::Color color);
+    void RenderBorder(sf::RenderTarget& target);
 
     // Functions
     bool IsInsideBoard(const sf::Vector2i cellPos) const;
@@ -25,9 +25,6 @@ public:
     const int GetHeight() const { return s_height; }
 
 private:
-    // Graphics
-    sf::RenderTarget& m_target;
-
     // Position and size
     sf::Vector2f m_position;
     static constexpr int s_width = 35;

@@ -1,9 +1,8 @@
 #include "Board.h"
 
-Board::Board(sf::RenderTarget& target, const sf::Vector2f& position,
+Board::Board(const sf::Vector2f& position,
     const sf::Color& borderColor, float borderSize, float padding)
     :
-    m_target{ target },
     m_position{ position },
     m_cells{ s_width * s_height },
     m_borderColor{ borderColor },
@@ -30,18 +29,18 @@ Board::Board(sf::RenderTarget& target, const sf::Vector2f& position,
     }
 }
 
-void Board::RenderCell(const sf::Vector2i& cellPos, sf::Color color)
+void Board::RenderCell(sf::RenderTarget& target, const sf::Vector2i& cellPos, sf::Color color)
 {
     const int x = cellPos.x;
     const int y = cellPos.y;
 
     m_cells[y * s_width + x].setFillColor(color);
-    m_target.draw(m_cells[y * s_width + x]);
+    target.draw(m_cells[y * s_width + x]);
 }
 
-void Board::RenderBorder()
+void Board::RenderBorder(sf::RenderTarget& target)
 {
-    m_target.draw(m_border);
+    target.draw(m_border);
 }
 
 bool Board::IsInsideBoard(const sf::Vector2i cellPos) const

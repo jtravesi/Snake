@@ -22,7 +22,7 @@ void Goal::Respawn(std::mt19937& random, const Board& board, const Snake& snake)
     m_position = newPos;
 }
 
-void Goal::Render(Board& board)
+void Goal::Render(sf::RenderTarget& target, Board& board)
 {
-    board.RenderCell(m_position, m_color);
+    board.RenderCell(target, m_position, m_color);
 }
