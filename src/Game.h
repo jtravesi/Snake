@@ -19,8 +19,9 @@ public:
     /*User functions here*/
     void UpdateSnake(float dt);
     void AddScore();
-    // Big title and a line of text in the middle of the board
-    void ShowMessage(const sf::String& title, const sf::String& line);
+    // Big title and up to two lines of text in the middle of the board
+    void ShowMessage(const sf::String& title, const sf::String& line, const sf::String& secondLine = "");
+    void NewGame();
 
 
     /*********************/
@@ -39,6 +40,7 @@ private:
     sf::Text m_scoreText{ m_font };
     sf::Text m_titleText{ m_font };
     sf::Text m_lineText{ m_font };
+    sf::Text m_secondLineText{ m_font };
     sf::RectangleShape m_dimmer;  // Darkens the board behind the title and game over text
     static constexpr unsigned int s_textSize = 16;
     static constexpr unsigned int s_titleSize = 48;
@@ -49,7 +51,8 @@ private:
     // make a U-turn instead of the second one overriding the first.
     std::deque<sf::Vector2i> m_turns;
     static constexpr std::size_t s_maxQueuedTurns = 2;
-    float m_snakeMovePeriod = 0.3f;
+    static constexpr float s_startMovePeriod = 0.3f;
+    float m_snakeMovePeriod = s_startMovePeriod;
     float m_snakeMoveTimer = 0.0f;
 
     // Game variables

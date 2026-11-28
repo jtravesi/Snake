@@ -32,27 +32,24 @@ Game::Game()
 
     m_titleText.setCharacterSize(s_titleSize);
     m_lineText.setCharacterSize(s_textSize);
+    m_secondLineText.setCharacterSize(s_textSize);
 
     m_dimmer.setPosition({ 50.0f, 50.0f });
     m_dimmer.setSize({ 700.0f, 500.0f });
     m_dimmer.setFillColor(sf::Color(0, 0, 0, 170));
 
-    ShowMessage("SNAKE", "Press Enter to play");
+    ShowMessage("SNAKE", "Press Enter to play", "Arrow keys to move, Esc to quit");
 }
 
 void Game::HandleKey(sf::Keyboard::Key key)
 {
-    if (!m_gameStart)
+    // Enter starts the game, and starts a new one after a game over.
+    if (!m_gameStart || m_gameOver)
     {
         if (key == sf::Keyboard::Key::Enter)
         {
-            m_gameStart = true;
+            NewGame();
         }
-        return;
-    }
-
-    if (m_gameOver)
-    {
         return;
     }
 
@@ -102,6 +99,7 @@ void Game::Render(sf::RenderTarget& target)
         target.draw(m_dimmer);
         target.draw(m_titleText);
         target.draw(m_lineText);
+        target.draw(m_secondLineText);
     }
 }
 
@@ -125,7 +123,7 @@ void Game::UpdateSnake(float dt)
             if (!m_board.IsInsideBoard(nextPos) || m_snake.IsInTileExceptEnd(nextPos))
             {
                 m_gameOver = true;
-                ShowMessage("GAME OVER", "Score: " + std::to_string(m_score));
+                ShowMessage("GAME OVER", "Score: " + std::to_string(m_score), "Press Enter to play again");
                 m_deathSound.play();
             }
             else
@@ -157,13 +155,27 @@ void Game::UpdateSnake(float dt)
     }
 }
 
+void Game::NewGame()
+{
+    m_snake = Snake({ 2, 2 });
+    m_goal.Respawn(m_random, m_board, m_snake);
+    m_deltaPos = { 1, 0 };
+    m_turns.clear();
+    m_snakeMovePeriod = s_startMovePeriod;
+    m_snakeMoveTimer = 0.0f;
+    m_score = 0;
+    m_scoreText.setString("Score: " + std::to_string(m_score));
+    m_gameOver = false;
+    m_gameStart = true;
+}
+
 void Game::AddScore()
 {
     m_score++;
     m_scoreText.setString("Score: " + std::to_string(m_score));
 }
 
-void Game::ShowMessage(const sf::String& title, const sf::String& line)
+void Game::ShowMessage(const sf::String& title, const sf::String& line, const sf::String& secondLine)
 {
     // Centre each line horizontally, on whole pixels so the font stays sharp.
     auto place = [](sf::Text& text, const sf::String& string, float y)
@@ -174,4 +186,5 @@ void Game::ShowMessage(const sf::String& title, const sf::String& line)
 
     place(m_titleText, title, 232.0f);
     place(m_lineText, line, 312.0f);
+    place(m_secondLineText, secondLine, 344.0f);
 }
