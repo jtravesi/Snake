@@ -1,6 +1,6 @@
 #include "Board.h"
 
-Board::Board(sf::RenderTarget& target, const sf::Vector2f& position, 
+Board::Board(sf::RenderTarget& target, const sf::Vector2f& position,
     const sf::Color& borderColor, float borderSize, float padding)
     :
     m_target{ target },
@@ -49,5 +49,3 @@ bool Board::IsInsideBoard(const sf::Vector2i cellPos) const
     return cellPos.x >= 0 && cellPos.x < s_width &&
         cellPos.y >= 0 && cellPos.y < s_height;
 }
-
-

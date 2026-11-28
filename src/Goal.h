@@ -6,20 +6,19 @@
 class Goal
 {
 public:
-	// Constructor
-	Goal(std::mt19937& random, const Board& board, const Snake& snake);
+    // Constructor
+    Goal(std::mt19937& random, const Board& board, const Snake& snake);
 
-	// Functions
-	void Respawn(std::mt19937& random, const Board& board, const Snake& snake);
+    // Functions
+    void Respawn(std::mt19937& random, const Board& board, const Snake& snake);
 
-	// Render
-	void Render(Board& board);
+    // Render
+    void Render(Board& board);
 
-	// Getters
-	const sf::Vector2i GetPosition() const { return m_position; }
+    // Getters
+    const sf::Vector2i GetPosition() const { return m_position; }
 
 private:
-	sf::Vector2i m_position;
-	sf::Color m_color = sf::Color::Red;
+    sf::Vector2i m_position;
+    sf::Color m_color = sf::Color::Red;
 };
-

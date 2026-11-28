@@ -3,8 +3,8 @@
 
 Game::Game()
     :
-    m_window{ 
-        sf::VideoMode({ s_screenWidth, s_screenHeight }), 
+    m_window{
+        sf::VideoMode({ s_screenWidth, s_screenHeight }),
         "Snake", sf::Style::Titlebar | sf::Style::Close
     },
     m_dt{},
@@ -82,7 +82,7 @@ void Game::Render()
         m_window.draw(m_startText);
     }
     m_board.RenderBorder();
-    
+
     /********************/
     m_window.display();
 }
@@ -92,22 +92,22 @@ void Game::UpdateSnake(float dt)
     if (!m_gameOver)
     {
         // Input to control the snake
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up) && 
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up) &&
             m_deltaPos != sf::Vector2i(0,1))
         {
             m_deltaPos = { 0,-1 };
         }
-        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down) && 
+        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down) &&
             m_deltaPos != sf::Vector2i(0, -1))
         {
             m_deltaPos = { 0,1 };
         }
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left) && 
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left) &&
             m_deltaPos != sf::Vector2i(1, 0))
         {
             m_deltaPos = { -1,0 };
         }
-        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right) && 
+        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right) &&
             m_deltaPos != sf::Vector2i(-1, 0))
         {
             m_deltaPos = { 1,0 };
@@ -142,7 +142,7 @@ void Game::UpdateSnake(float dt)
 
                 m_snake.Move(m_deltaPos);
 
-                // If we respawn inside de other of (*), is possible that goal 
+                // If we respawn inside de other of (*), is possible that goal
                 // respawn left to snake and in that case goal won't be eaten!
                 if (eating)
                 {
