@@ -19,7 +19,14 @@ int main()
             }
             else if (const auto* key = event->getIf<sf::Event::KeyPressed>())
             {
-                game.HandleKey(key->code);
+                if (key->code == sf::Keyboard::Key::Escape)
+                {
+                    window.close();
+                }
+                else
+                {
+                    game.HandleKey(key->code);
+                }
             }
         }
 
