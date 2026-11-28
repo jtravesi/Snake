@@ -1,13 +1,10 @@
 #include "Snake.h"
 
-Snake::Segment::Segment(const sf::Vector2i& cellPos)
+Snake::Segment::Segment(const sf::Vector2i& cellPos, const sf::Color& color)
+    :
+    m_position{ cellPos },
+    m_color{ color }
 {
-    m_position = cellPos;
-    m_color = sf::Color::Yellow;
-}
-Snake::Segment::Segment(const sf::Color& color1, const sf::Color& color2, std::size_t numSegments)
-{
-    m_color = (numSegments % 2 == 0) ? m_color = color1 : m_color = color2;
 }
 
 void Snake::Segment::Follow(const Segment& nextSegment)
@@ -17,23 +14,17 @@ void Snake::Segment::Follow(const Segment& nextSegment)
 
 void Snake::Segment::Move(const sf::Vector2i& deltaPos)
 {
-    const float length = static_cast<float>(
-        std::sqrt(deltaPos.x * deltaPos.x + deltaPos.y * deltaPos.y)
-    );
-    if (length == 1.0f)
-    {
-        m_position += deltaPos;
-    }
+    m_position += deltaPos;
 }
 
-void Snake::Segment::Render(Board& board)
+void Snake::Segment::Render(sf::RenderTarget& target, Board& board)
 {
-    board.RenderCell(m_position, m_color);
+    board.RenderCell(target, m_position, m_color);
 }
 
 Snake::Snake(const sf::Vector2i& position)
 {
-    m_segments.emplace_back(position);
+    m_segments.emplace_back(position, s_headColor);
 }
 
 void Snake::Move(const sf::Vector2i& deltaPos)
@@ -48,12 +39,14 @@ void Snake::Move(const sf::Vector2i& deltaPos)
 
 void Snake::Grow()
 {
-    m_segments.emplace_back(m_bodyColor1, m_bodyColor2, m_segments.size());
+    // The new segment starts on the tail and follows it from the next step.
+    const sf::Color& color = m_segments.size() % 2 == 0 ? s_bodyColor1 : s_bodyColor2;
+    m_segments.emplace_back(m_segments.back().GetPosition(), color);
 }
 
-bool Snake::IsInTileExceptEnd(const sf::Vector2i tilePos) const
+bool Snake::IsInTileExceptEnd(const sf::Vector2i& tilePos) const
 {
-    for (int i = 0; i < m_segments.size() - 1; i++)
+    for (std::size_t i = 0; i + 1 < m_segments.size(); ++i)
     {
         if (m_segments[i].GetPosition() == tilePos)
         {
@@ -75,17 +68,15 @@ bool Snake::IsInTile(const sf::Vector2i& tilePos) const
     return false;
 }
 
-sf::Vector2i Snake::GetNextHeadPosition(const sf::Vector2i& deltaPos)
+sf::Vector2i Snake::GetNextHeadPosition(const sf::Vector2i& deltaPos) const
 {
-    sf::Vector2i headPos(m_segments.front().GetPosition());
-    headPos += deltaPos;
-    return headPos;
+    return m_segments.front().GetPosition() + deltaPos;
 }
 
-void Snake::Render(Board& board)
+void Snake::Render(sf::RenderTarget& target, Board& board)
 {
-    for (auto segment : m_segments)
+    for (Segment& segment : m_segments)
     {
-        segment.Render(board);
+        segment.Render(target, board);
     }
 }

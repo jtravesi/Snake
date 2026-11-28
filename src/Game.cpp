@@ -1,134 +1,129 @@
 #include "Game.h"
+#include "Resources.h"
+#include <algorithm>
+#include <cmath>
 #include <iostream>
 
 Game::Game()
     :
-    m_window{ 
-        sf::VideoMode(s_screenWidth, s_screenHeight), 
-        "Snake", sf::Style::Titlebar | sf::Style::Close
-    },
-    m_event{},
-    m_dt{},
     m_random{ std::random_device()() },
-    m_board{ m_window, sf::Vector2f(50.f, 50.0f), sf::Color::Blue, 5 },
+    m_board{ sf::Vector2f(50.0f, 50.0f), sf::Color::Blue, 5.0f },
     m_snake{ {2, 2} },
     m_goal{ m_random, m_board, m_snake }
 {
-    // Init font and texts
-    if (!m_font.loadFromFile("Resources/Fonts/ARCADE.ttf"))
+    if (!m_font.openFromFile(ResourcePath("Fonts/PixelOperator8.ttf")))
     {
-        sf::err() << "Error al cargar la fuente, \n";
-        sf::err() << "no se pudo abrir el archivo ARCADE.ttf\n";
+        sf::err() << "Could not load the font\n";
+    }
+    if (!m_deathBuffer.loadFromFile(ResourcePath("Audio/death.wav")) ||
+        !m_growBuffer.loadFromFile(ResourcePath("Audio/grow.wav")))
+    {
+        sf::err() << "Could not load the sounds\n";
     }
 
-    // Starting text
-    m_startText.setFont(m_font);
-    m_startText.setCharacterSize(60);
-    m_startText.setString("Press Enter to play");
-    m_startText.setPosition(s_screenWidth / 5.0f, s_screenHeight / 5.0f);
+    // Pixel Operator 8 is drawn on an 8 pixel grid: keep it sharp.
+    m_font.setSmooth(false);
 
-    // Score text
-    m_scoreText.setFont(m_font);
-    m_scoreText.setCharacterSize(30);
+    // Score, above the board
+    m_scoreText.setCharacterSize(s_textSize);
     m_scoreText.setString("Score: " + std::to_string(m_score));
-    m_scoreText.setPosition(s_screenWidth / 10.0f, s_screenHeight / 10.0f);
+    m_scoreText.setPosition({ 50.0f, 16.0f });
 
-    // Game over text
-    m_gameOverText.setFont(m_font);
-    m_gameOverText.setCharacterSize(60);
-    m_gameOverText.setString("Game Over");
-    m_gameOverText.setPosition(s_screenWidth / 2.0f, s_screenHeight / 2.0f);
+    m_titleText.setCharacterSize(s_titleSize);
+    m_lineText.setCharacterSize(s_textSize);
+    m_secondLineText.setCharacterSize(s_textSize);
+
+    m_dimmer.setPosition({ 50.0f, 50.0f });
+    m_dimmer.setSize({ 700.0f, 500.0f });
+    m_dimmer.setFillColor(sf::Color(0, 0, 0, 170));
+
+    ShowMessage("SNAKE", "Press Enter to play", "Arrow keys to move, Esc to quit");
 }
 
-void Game::UpdateEvents()
+void Game::HandleKey(sf::Keyboard::Key key)
 {
-    while (m_window.pollEvent(m_event))
+    // Enter starts the game, and starts a new one after a game over.
+    if (!m_gameStart || m_gameOver)
     {
-        if (m_event.type == sf::Event::Closed)
-            m_running = false;
-    }
-}
-
-void Game::Update()
-{
-    m_dt = m_dtClock.restart().asSeconds();
-
-    if (!m_gameStart)
-    {
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Enter))
+        if (key == sf::Keyboard::Key::Enter)
         {
-            m_gameStart = true;
+            NewGame();
         }
+        return;
     }
-    else
+
+    // Input to control the snake
+    sf::Vector2i turn;
+    switch (key)
     {
-        // Game starts here
-        UpdateSnake(m_dt);
+    case sf::Keyboard::Key::Up:    turn = { 0, -1 }; break;
+    case sf::Keyboard::Key::Down:  turn = { 0, 1 }; break;
+    case sf::Keyboard::Key::Left:  turn = { -1, 0 }; break;
+    case sf::Keyboard::Key::Right: turn = { 1, 0 }; break;
+    default: return;
+    }
+
+    // Compare with the direction the snake will have when this turn is
+    // made, not with the last key: otherwise Up then Left while moving
+    // right, both within one step, turned the snake back onto itself.
+    const sf::Vector2i heading = m_turns.empty() ? m_deltaPos : m_turns.back();
+    if (turn != heading && turn != -heading && m_turns.size() < s_maxQueuedTurns)
+    {
+        m_turns.push_back(turn);
     }
 }
 
-void Game::Render()
+void Game::Update(float dt)
 {
-    m_window.clear();
-    /*Render things here*/
-    if (m_gameOver)
-    {
-        m_window.draw(m_gameOverText);
-    }
     if (m_gameStart)
     {
-        m_snake.Render(m_board);
-        m_goal.Render(m_board);
-        m_window.draw(m_scoreText);
+        UpdateSnake(dt);
     }
-    else
+}
+
+void Game::Render(sf::RenderTarget& target)
+{
+    m_board.RenderBorder(target);
+
+    if (m_gameStart)
     {
-        m_window.draw(m_startText);
+        m_snake.Render(target, m_board);
+        m_goal.Render(target, m_board);
+        target.draw(m_scoreText);
     }
-    m_board.RenderBorder();
-    
-    /********************/
-    m_window.display();
+
+    // Text goes on top, so the snake never covers it.
+    if (!m_gameStart || m_gameOver)
+    {
+        target.draw(m_dimmer);
+        target.draw(m_titleText);
+        target.draw(m_lineText);
+        target.draw(m_secondLineText);
+    }
 }
 
 void Game::UpdateSnake(float dt)
 {
     if (!m_gameOver)
     {
-        // Input to control the snake
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Up) && 
-            m_deltaPos != sf::Vector2i(0,1))
-        {
-            m_deltaPos = { 0,-1 };
-        }
-        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Down) && 
-            m_deltaPos != sf::Vector2i(0, -1))
-        {
-            m_deltaPos = { 0,1 };
-        }
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left) && 
-            m_deltaPos != sf::Vector2i(1, 0))
-        {
-            m_deltaPos = { -1,0 };
-        }
-        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right) && 
-            m_deltaPos != sf::Vector2i(-1, 0))
-        {
-            m_deltaPos = { 1,0 };
-        }
-
-
         // Manage discrete movement
         m_snakeMoveTimer += dt;
         if (m_snakeMoveTimer >= m_snakeMovePeriod)
         {
             m_snakeMoveTimer = 0.0f;
 
+            if (!m_turns.empty())
+            {
+                m_deltaPos = m_turns.front();
+                m_turns.pop_front();
+            }
+
             const sf::Vector2i nextPos = m_snake.GetNextHeadPosition(m_deltaPos);
             if (!m_board.IsInsideBoard(nextPos) || m_snake.IsInTileExceptEnd(nextPos))
             {
                 m_gameOver = true;
-                PlaySound(m_deathSound, "Resources/Audio/death.wav");
+                ShowMessage("GAME OVER", "Score: " + std::to_string(m_score), "Press Enter to play again");
+                m_deathSound.play();
             }
             else
             {
@@ -137,26 +132,36 @@ void Game::UpdateSnake(float dt)
                 if (eating)
                 {
                     m_snake.Grow();
-                    if (m_snakeMovePeriod >= 0.1f)
-                    {
-                        m_snakeMovePeriod -= 0.01f;
-                    }
-                    // (*)
+                    m_snakeMovePeriod = std::max(m_snakeMovePeriod - s_movePeriodStep, s_minMovePeriod);
                 }
 
                 m_snake.Move(m_deltaPos);
 
-                // If we respawn inside de other of (*), is possible that goal 
-                // respawn left to snake and in that case goal won't be eaten!
+                // Place the new food only once the snake has moved, so it
+                // can't land on a cell the snake is about to cover.
                 if (eating)
                 {
                     m_goal.Respawn(m_random, m_board, m_snake);
                     AddScore();
-                    PlaySound(m_growSound, "Resources/Audio/grow.wav");
+                    m_growSound.play();
                 }
             }
         }
     }
+}
+
+void Game::NewGame()
+{
+    m_snake = Snake({ 2, 2 });
+    m_goal.Respawn(m_random, m_board, m_snake);
+    m_deltaPos = { 1, 0 };
+    m_turns.clear();
+    m_snakeMovePeriod = s_startMovePeriod;
+    m_snakeMoveTimer = 0.0f;
+    m_score = 0;
+    m_scoreText.setString("Score: " + std::to_string(m_score));
+    m_gameOver = false;
+    m_gameStart = true;
 }
 
 void Game::AddScore()
@@ -165,15 +170,16 @@ void Game::AddScore()
     m_scoreText.setString("Score: " + std::to_string(m_score));
 }
 
-void Game::PlaySound(sf::Sound& sound, const std::string& fileName)
+void Game::ShowMessage(const sf::String& title, const sf::String& line, const sf::String& secondLine)
 {
-    if (!m_soundBuffer.loadFromFile(fileName))
+    // Centre each line horizontally, on whole pixels so the font stays sharp.
+    auto place = [](sf::Text& text, const sf::String& string, float y)
     {
-        sf::err() << "Error al cargar archivo " << fileName << "\n";
-    }
-    else
-    {
-        sound.setBuffer(m_soundBuffer);
-        sound.play();
-    }
+        text.setString(string);
+        text.setPosition({ std::round((s_screenWidth - text.getLocalBounds().size.x) / 2.0f), y });
+    };
+
+    place(m_titleText, title, 232.0f);
+    place(m_lineText, line, 312.0f);
+    place(m_secondLineText, secondLine, 344.0f);
 }
