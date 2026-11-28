@@ -2,6 +2,7 @@
 
 #include "Snake.h"
 #include "Goal.h"
+#include <deque>
 
 class Game
 {
@@ -40,7 +41,11 @@ private:
     static constexpr int s_fontSize = 60;
 
     // Snake movement
-    sf::Vector2i m_deltaPos = { 1,0 };
+    sf::Vector2i m_deltaPos = { 1,0 };  // Direction of the last step
+    // Turns pressed but not made yet, one per step, so two quick presses
+    // make a U-turn instead of the second one overriding the first.
+    std::deque<sf::Vector2i> m_turns;
+    static constexpr std::size_t s_maxQueuedTurns = 2;
     float m_snakeMovePeriod = 0.3f;
     float m_snakeMoveTimer = 0.0f;
 

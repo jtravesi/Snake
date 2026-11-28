@@ -48,21 +48,23 @@ void Game::HandleKey(sf::Keyboard::Key key)
     }
 
     // Input to control the snake
-    if (key == sf::Keyboard::Key::Up && m_deltaPos != sf::Vector2i(0, 1))
+    sf::Vector2i turn;
+    switch (key)
     {
-        m_deltaPos = { 0, -1 };
+    case sf::Keyboard::Key::Up:    turn = { 0, -1 }; break;
+    case sf::Keyboard::Key::Down:  turn = { 0, 1 }; break;
+    case sf::Keyboard::Key::Left:  turn = { -1, 0 }; break;
+    case sf::Keyboard::Key::Right: turn = { 1, 0 }; break;
+    default: return;
     }
-    else if (key == sf::Keyboard::Key::Down && m_deltaPos != sf::Vector2i(0, -1))
+
+    // Compare with the direction the snake will have when this turn is
+    // made, not with the last key: otherwise Up then Left while moving
+    // right, both within one step, turned the snake back onto itself.
+    const sf::Vector2i heading = m_turns.empty() ? m_deltaPos : m_turns.back();
+    if (turn != heading && turn != -heading && m_turns.size() < s_maxQueuedTurns)
     {
-        m_deltaPos = { 0, 1 };
-    }
-    else if (key == sf::Keyboard::Key::Left && m_deltaPos != sf::Vector2i(1, 0))
-    {
-        m_deltaPos = { -1, 0 };
-    }
-    else if (key == sf::Keyboard::Key::Right && m_deltaPos != sf::Vector2i(-1, 0))
-    {
-        m_deltaPos = { 1, 0 };
+        m_turns.push_back(turn);
     }
 }
 
@@ -102,6 +104,12 @@ void Game::UpdateSnake(float dt)
         if (m_snakeMoveTimer >= m_snakeMovePeriod)
         {
             m_snakeMoveTimer = 0.0f;
+
+            if (!m_turns.empty())
+            {
+                m_deltaPos = m_turns.front();
+                m_turns.pop_front();
+            }
 
             const sf::Vector2i nextPos = m_snake.GetNextHeadPosition(m_deltaPos);
             if (!m_board.IsInsideBoard(nextPos) || m_snake.IsInTileExceptEnd(nextPos))
