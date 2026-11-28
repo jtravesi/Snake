@@ -3,7 +3,6 @@
 #include "Snake.h"
 #include "Goal.h"
 #include <deque>
-#include <filesystem>
 
 class Game
 {
@@ -23,7 +22,6 @@ public:
     // Big title and a line of text in the middle of the board
     void ShowMessage(const sf::String& title, const sf::String& line);
 
-    void PlaySound(sf::Sound& sound, const std::filesystem::path& fileName);
 
     /*********************/
 private:
@@ -60,8 +58,10 @@ private:
     int m_score = 0;
 
     // Audio
-    sf::SoundBuffer m_soundBuffer;
-    sf::Sound m_deathSound{ m_soundBuffer };
-    sf::Sound m_growSound{ m_soundBuffer };
+    // Each sound has its own buffer, loaded once.
+    sf::SoundBuffer m_deathBuffer;
+    sf::SoundBuffer m_growBuffer;
+    sf::Sound m_deathSound{ m_deathBuffer };
+    sf::Sound m_growSound{ m_growBuffer };
     /***********************/
 };

@@ -16,6 +16,12 @@ Game::Game()
         sf::err() << "Error al cargar la fuente, \n";
         sf::err() << "no se pudo abrir el archivo PixelOperator8.ttf\n";
     }
+    if (!m_deathBuffer.loadFromFile(ResourcePath("Audio/death.wav")) ||
+        !m_growBuffer.loadFromFile(ResourcePath("Audio/grow.wav")))
+    {
+        sf::err() << "Error al cargar los sonidos\n";
+    }
+
     // Pixel Operator 8 is drawn on an 8 pixel grid: keep it sharp.
     m_font.setSmooth(false);
 
@@ -120,7 +126,7 @@ void Game::UpdateSnake(float dt)
             {
                 m_gameOver = true;
                 ShowMessage("GAME OVER", "Score: " + std::to_string(m_score));
-                PlaySound(m_deathSound, ResourcePath("Audio/death.wav"));
+                m_deathSound.play();
             }
             else
             {
@@ -144,7 +150,7 @@ void Game::UpdateSnake(float dt)
                 {
                     m_goal.Respawn(m_random, m_board, m_snake);
                     AddScore();
-                    PlaySound(m_growSound, ResourcePath("Audio/grow.wav"));
+                    m_growSound.play();
                 }
             }
         }
@@ -155,18 +161,6 @@ void Game::AddScore()
 {
     m_score++;
     m_scoreText.setString("Score: " + std::to_string(m_score));
-}
-
-void Game::PlaySound(sf::Sound& sound, const std::filesystem::path& fileName)
-{
-    if (!m_soundBuffer.loadFromFile(fileName))
-    {
-        sf::err() << "Error al cargar archivo " << fileName.string() << "\n";
-    }
-    else
-    {
-        sound.play();
-    }
 }
 
 void Game::ShowMessage(const sf::String& title, const sf::String& line)
