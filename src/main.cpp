@@ -4,6 +4,7 @@ int main()
 {
     sf::RenderWindow window(sf::VideoMode({ Game::s_screenWidth, Game::s_screenHeight }), "Snake",
                             sf::Style::Titlebar | sf::Style::Close);
+    window.setFramerateLimit(60);
 
     Game game;
     sf::Clock clock;
