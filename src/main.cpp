@@ -35,7 +35,13 @@ int main()
             break;
         }
 
-        game.Update(clock.restart().asSeconds());
+        // Pause while the window is in the background, so switching to
+        // another application doesn't leave the snake to crash.
+        const float dt = clock.restart().asSeconds();
+        if (window.hasFocus())
+        {
+            game.Update(dt);
+        }
 
         window.clear();
         game.Render(window);
